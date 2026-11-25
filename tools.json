@@ -1,12 +1,18 @@
 [
   {
-    "type": "function",
-    "function": {
-      "name": "list_files",
-      "description": "List the names of all files in the user's workspace folder. Use it before read_file to get the exact filename.",
-      "parameters": {
-        "type": "object",
-        "properties": {}
+  "type": "function",
+  "function": {
+    "name": "list_files",
+    "description": "Recursively lists all files and directories in the workspace, or inside a given subdirectory. Paths are relative to the workspace root; directories end with '/'.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "dirpath": {
+          "type": "string",
+          "description": "Optional subdirectory to list, relative to the workspace root. Leave empty to list the whole workspace."
+        }
+      },
+      "required": []
       }
     }
   },
@@ -18,13 +24,32 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "filename": {
+          "filepath": {
             "type": "string",
-            "description": "File name exactly as shown by list_files, e.g. notes.txt"
+            "description": "Filepath exactly as shown by list_files"
           }
         },
         "required": [
-          "filename"
+          "filepath"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "make_dir",
+      "description": "Creates a directory along with any missing parent directories. Before creating you must check if it already exist",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "dirpath": {
+            "type": "string",
+            "description": "Path of the directory to create, relative to the workspace root."
+          }
+        },
+        "required": [
+          "dirpath"
         ]
       }
     }

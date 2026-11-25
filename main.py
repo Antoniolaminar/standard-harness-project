@@ -9,11 +9,11 @@ sys.stdout.reconfigure(encoding="utf-8")  #support to emojis
 load_dotenv()
 
 client = OpenAI(
-    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-    api_key=os.environ["GEMINI_API_KEY"])
-MODEL = "gemini-3.5-flash-lite"
-
-BASE_DIR = Path(__file__).resolve().parent    #current directory
+    base_url="http://localhost:11434/v1",
+    api_key="ollama")
+MODEL = "qwen3:1.7b"
+\
+BASE_DIR = Path(__file__).resolve().parent #current directory
 WORKSPACE = BASE_DIR / "workspace"
 TOOL_SCHEMAS = json.loads((BASE_DIR / "tools.json").read_text(encoding="utf-8")) #define what each tool can do
 MAX_STEPS = 5
@@ -21,23 +21,38 @@ MAX_STEPS = 5
 
 #tools
 
-def list_files() -> str:
-    #list the files in the workspace
-    return "\n".join(p.name for p in WORKSPACE.iterdir()) or "(empty)"
-
-
-def read_file(filename: str) -> str:
+def list_files(dirpath: str = "") -> str:
     #read a file from workspace
-    path = WORKSPACE / filename
+    base = WORKSPACE / dirpath
+    if not base.is_dir():
+        return f"Error: '{dirpath}' dont exist."
+
+    entries = []
+    for p in sorted(base.rglob("*")):
+        rel = p.relative_to(WORKSPACE).as_posix()
+        entries.append(rel + "/" if p.is_dir() else rel)
+
+    return "\n".join(entries) or "(vazio)"
+
+
+def read_file(filepath: str) -> str:
+    #read a file from workspace
+    path = WORKSPACE / filepath
     if not path.is_file(): # error in case it doesnt find the file
-        return f"error: no file named {filename}"
+        return f"error: no file named {filepath}"
     return path.read_text(encoding="utf-8")
 
+def make_dir(dirpath: str) -> str:
+    #create a directory in the workspace
+    directory = WORKSPACE / dirpath
+    os.makedirs(directory, exist_ok=True)
+    return f"{dirpath} created with success."
 
-TOOLS = {"list_files": list_files, "read_file": read_file}
+
+TOOLS = {"list_files": list_files, "read_file": read_file, "make_dir": make_dir}
 
 history = [
-    {"role": "system", "content": "You are designed to help with anything asked."},
+    {"role": "system", "content": "You are designed to help with anything asked. Reply in plain text. Never wrap your answer in tags. /no_think"},
 ]
 
 def run_tool(call) -> str:
