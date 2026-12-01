@@ -4,6 +4,10 @@ from dotenv import load_dotenv
 from openai import OpenAI
 import json
 from pathlib import Path
+import subprocess
+import shutil
+import fileman_tools
+import commandbased_tools
 
 sys.stdout.reconfigure(encoding="utf-8")  #support to emojis
 load_dotenv()
@@ -12,54 +16,38 @@ client = OpenAI(
     base_url="http://localhost:11434/v1",
     api_key="ollama")
 MODEL = "qwen3:1.7b"
-\
+
 BASE_DIR = Path(__file__).resolve().parent #current directory
 WORKSPACE = BASE_DIR / "workspace"
 TOOL_SCHEMAS = json.loads((BASE_DIR / "tools.json").read_text(encoding="utf-8")) #define what each tool can do
-MAX_STEPS = 5
+MAX_STEPS = 25
 
 
-#tools
 
-def list_files(dirpath: str = "") -> str:
-    #read a file from workspace
-    base = WORKSPACE / dirpath
-    if not base.is_dir():
-        return f"Error: '{dirpath}' dont exist."
-
-    entries = []
-    for p in sorted(base.rglob("*")):
-        rel = p.relative_to(WORKSPACE).as_posix()
-        entries.append(rel + "/" if p.is_dir() else rel)
-
-    return "\n".join(entries) or "(vazio)"
-
-
-def read_file(filepath: str) -> str:
-    #read a file from workspace
-    path = WORKSPACE / filepath
-    if not path.is_file(): # error in case it doesnt find the file
-        return f"error: no file named {filepath}"
-    return path.read_text(encoding="utf-8")
-
-def make_dir(dirpath: str) -> str:
-    #create a directory in the workspace
-    directory = WORKSPACE / dirpath
-    os.makedirs(directory, exist_ok=True)
-    return f"{dirpath} created with success."
-
-
-TOOLS = {"list_files": list_files, "read_file": read_file, "make_dir": make_dir}
+TOOLS = {"list_files": fileman_tools.list_files, 
+        "read_file": fileman_tools.read_file, 
+        "make_dir": fileman_tools.make_dir, 
+        "run_tests": commandbased_tools.run_tests, 
+        "run_lint": commandbased_tools.run_lint, 
+        "run_build": commandbased_tools.run_build, 
+        "git_status": commandbased_tools.git_status, 
+        "git_switch": commandbased_tools.git_switch, 
+        "git_commit": commandbased_tools.git_commit, 
+        "git_setup": commandbased_tools.git_setup}
 
 history = [
-    {"role": "system", "content": "You are designed to help with anything asked. Reply in plain text. Never wrap your answer in tags. /no_think"},
+    {"role": "system", "content": "You are designed to help with anything asked. Reply in plain text. Never wrap your answer in tags. Before answering anything think about the tools you have and if you need to apply them. /no_think"},
 ]
+
 
 def run_tool(call) -> str:
     #run one tool call and return its result as text
-    args = json.loads(call.function.arguments or "{}")
-    print(f"  [tool] {call.function.name}({args})")
-    return TOOLS[call.function.name](**args)
+    try:
+        args = json.loads(call.function.arguments or "{}")
+        print(f"  [tool] {call.function.name}({args})") #dev debug message
+        return TOOLS[call.function.name](**args)
+    except subprocess.TimeoutExpired as e:
+        return f"Error: command timed out after {e.timeout} seconds."
 
 def chat(user_message: str) -> str:
     history.append({"role": "user", "content": user_message})
