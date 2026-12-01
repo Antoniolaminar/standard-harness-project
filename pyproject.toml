@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.scripts]
-standard-harness = "standard_harness:main"
+standard-harness = "standard_harness.__main__:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
