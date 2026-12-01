@@ -1,7 +1,4 @@
-from pathlib import Path
-
-BASE_DIR = Path(__file__).resolve().parent #current directory
-WORKSPACE = BASE_DIR / "workspace"
+from standard_harness.config import WORKSPACE
 
 def list_files(dirpath: str = "") -> str:
     #read a file from workspace
