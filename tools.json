@@ -39,17 +39,166 @@
     "type": "function",
     "function": {
       "name": "make_dir",
-      "description": "Creates a directory along with any missing parent directories. Before creating you must check if it already exist",
+      "description": "Creates a folder in the workspace. To create a new project use just its name, e.g. 'project5'. To create a folder inside an existing project, always start with the project name, e.g. 'project4/src' it can be used to generate folders inside folders as much as needed..",
       "parameters": {
         "type": "object",
         "properties": {
           "dirpath": {
             "type": "string",
-            "description": "Path of the directory to create, relative to the workspace root."
+            "description": "Path of the directory to create, relative to the workspace root but if used in a context of a project folder it should use all the path till workspace to the place it should be created."
           }
         },
         "required": [
           "dirpath"
+        ]
+      }
+    }
+  },
+
+  
+
+  {
+    "type": "function",
+    "function": {
+      "name": "run_tests",
+      "description": "Run all tests to ensure the program functions correctly",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": "Path of the directory that contain the tests inside a project relative to the workspace root."
+          }
+        },
+        "required": [
+          "project_path"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "run_lint",
+      "description": "Run ruff and mypy verification",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": "Path of the directory that contain the project, relative to the workspace root."
+          }
+        },
+        "required": [
+          "project_path"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "run_build",
+      "description": "Install dependencies of the supported project type, supported types(pyproject.toml, package.json, pom.xml, Cargo.toml, go.mod)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": "Path of the directory that contain the project, relative to the workspace root."
+          }
+        },
+        "required": [
+          "project_path"
+        ]
+      }
+    }
+  },
+
+
+
+ {
+    "type": "function",
+    "function": {
+      "name": "git_status",
+      "description": "Run git status command and can return (error, no changes, what changed)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": "Path of the directory that contain the project, relative to the workspace root."
+          }
+        },
+        "required": [
+          "project_path"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "git_switch",
+      "description": "Run git switch command to the branch it receives, can switch to an already existent branch or create one",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": "Path of the directory that contain the project, relative to the workspace root."
+          },
+          "branch": {
+            "type": "string",
+            "description": "Name of the branch it will switch to."
+          }
+        },
+        "required": [
+          "project_path",
+          "branch"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "git_commit",
+      "description": "Run git add -A and git commit -m with a message",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": "Path of the directory that contain the project, relative to the workspace root."
+          },
+          "commit_message": {
+            "type": "string",
+            "description": "Commit message that groups all changes comprehensively"
+          }
+        },
+        "required": [
+          "project_path",
+          "commit_message"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "git_setup",
+      "description": "Run git init and setup user.name and user.email in a already existent folder, it can be used to initialize projects",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": "Path of the directory that contain the project, relative to the workspace root."
+          }
+        },
+        "required": [
+          "project_path"
         ]
       }
     }
