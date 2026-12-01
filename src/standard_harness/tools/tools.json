@@ -38,6 +38,25 @@
   {
     "type": "function",
     "function": {
+      "name": "delete_file",
+      "description": "Delete the respective file iterativily in the workspace",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "filepath": {
+            "type": "string",
+            "description": "Filepath exactly as shown by list_files"
+          }
+        },
+        "required": [
+          "filepath"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
       "name": "make_dir",
       "description": "Creates a folder in the workspace. To create a new project use just its name, e.g. 'project5'. To create a folder inside an existing project, always start with the project name, e.g. 'project4/src' it can be used to generate folders inside folders as much as needed..",
       "parameters": {

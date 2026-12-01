@@ -27,3 +27,10 @@ def make_dir(dirpath: str) -> str:
 
     directory.mkdir(parents=True, exist_ok=True)
     return f"Folder created: workspace/{directory.relative_to(WORKSPACE).as_posix()}"
+
+def delete_file(filepath: str) -> str:
+    path = WORKSPACE / filepath
+    if not path.is_file():
+        return f"error: no file named '{filepath}'"
+    path.unlink()
+    return f"{filepath} deleted."
