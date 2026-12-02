@@ -54,6 +54,6 @@ def test_run_build_syntax_error(project):
 
 def test_run_build_not_installed(project, monkeypatch):
     #rust project (cargo.toml) when cargo is not installed returns an error without running anything
-    (project / "cargo.toml").write_text("", encoding="utf-8")
+    (project / "Cargo.toml").write_text("", encoding="utf-8")
     monkeypatch.setattr(commands.shutil, "which", lambda name: None)  #pretend no program is installed
     assert commands.run_build("proj") == "Build failed: 'cargo' not installed."
