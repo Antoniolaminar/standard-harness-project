@@ -11,7 +11,7 @@ def list_files(dirpath: str = "") -> str:
         rel = p.relative_to(WORKSPACE).as_posix()
         entries.append(rel + "/" if p.is_dir() else rel)
 
-    return "\n".join(entries) or "(vazio)"
+    return "\n".join(entries) or "(empty)"
 
 
 def read_file(filepath: str) -> str:

@@ -50,9 +50,6 @@ def git_commit(project_path: str, commit_message: str) -> str:
         return "No changes to commit: working tree clean."
     if commit_result.returncode != 0:
         return f"Git error: {commit_result.stderr.strip()}"
-
-    if not commit_result.stdout.strip():
-        return "Commit was successful"
     return commit_result.stdout.strip()
 
 
@@ -69,7 +66,7 @@ def git_setup(project_path: str) -> str:
         init_result = run_command(["git", "init"], path, timeout=30)
         if init_result.returncode != 0:
             return f"Git error: {init_result.stderr.strip()}"
-        done.append("repository created")
+        done.append("repository created ")
 
     for key in ["user.name", "user.email"]: #verify if git name and email are already set up
         check = run_command(["git", "config", "--local", key], path, timeout=30)
@@ -87,4 +84,4 @@ def git_setup(project_path: str) -> str:
 
     if not done:
         return "Git already set up: nothing to do."
-    return "Git setup: " .join(done) + "."
+    return "Git setup: " + ", ".join(done) + "."
