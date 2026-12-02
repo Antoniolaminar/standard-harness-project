@@ -5,6 +5,16 @@ from pathlib import Path
 
 from standard_harness.config import WORKSPACE
 
+BUILD_COMMANDS = { #all project types supported to build
+    "pyproject.toml": [["uv", "sync"], [sys.executable, "-m", "compileall", "-q", "."]],
+    "package.json":   [["npm", "install"], ["npm", "run", "build", "--if-present"]],
+    "pom.xml":        [["mvn", "-q", "package", "-DskipTests"]],
+    "Cargo.toml":     [["cargo", "build"]],
+    "go.mod":         [["go", "build", "./..."]],
+}
+DEFAULT_COMMANDS = [[sys.executable, "-m", "compileall", "-q", "."]]
+
+
 def run_command(command: list[str], path: Path, timeout: int = 120) -> subprocess.CompletedProcess[str]:
     #run any command inside the project folder
     result = subprocess.run(
@@ -18,6 +28,7 @@ def run_command(command: list[str], path: Path, timeout: int = 120) -> subproces
     )
     return result
 
+
 def run_tests(project_path: str) -> str:
     #run tests of the project
     path = (WORKSPACE / project_path).resolve()
@@ -29,6 +40,7 @@ def run_tests(project_path: str) -> str:
     lines = result.stdout.splitlines()
     failures = [l for l in lines if l.startswith(("FAILED", "ERROR"))] #get all failures from output
     return "\n".join([lines[-1] if lines else "no output", *failures])
+
 
 def run_lint(project_path: str) -> str:
     #run verification tools
@@ -50,14 +62,6 @@ def run_lint(project_path: str) -> str:
     header = f"{len(problems)} problems ({len(ruff)} ruff, {len(mypy)} mypy)"
     return "\n".join([header, *problems])
 
-BUILD_COMMANDS = { #all project types supported to build
-    "pyproject.toml": [["uv", "sync"], [sys.executable, "-m", "compileall", "-q", "."]],
-    "package.json":   [["npm", "install"], ["npm", "run", "build", "--if-present"]],
-    "pom.xml":        [["mvn", "-q", "package", "-DskipTests"]],
-    "Cargo.toml":     [["cargo", "build"]],
-    "go.mod":         [["go", "build", "./..."]],
-}
-DEFAULT_COMMANDS = [[sys.executable, "-m", "compileall", "-q", "."]]
 
 def run_build(project_path: str) -> str:
     #install all dependencies needed for projects
@@ -73,12 +77,12 @@ def run_build(project_path: str) -> str:
     for command in commands:
         program = shutil.which(command[0])
         if program is None:
-            return f"Build falhou: '{command[0]}' não está instalado."
+            return f"Build failed: '{command[0]}' not installed."
 
         result = run_command([program, *command[1:]], path, timeout=300)
 
         if result.returncode != 0:
             errors = (result.stdout + result.stderr).splitlines()
-            return "\n".join([f"Build falhou em '{' '.join(command)}':", *errors[:10]])
+            return "\n".join([f"Build failed in '{' '.join(command)}':", *errors[:10]])
 
     return "Build OK"
