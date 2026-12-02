@@ -117,7 +117,7 @@
   {
     "type": "function",
     "function": {
-      "name": "run_build",
+      "name": "run_sync",
       "description": "Install dependencies of the supported project type, supported types(pyproject.toml, package.json, pom.xml, Cargo.toml, go.mod)",
       "parameters": {
         "type": "object",

@@ -94,7 +94,7 @@ def run_lint(project_path: str) -> str:
     return "\n".join([header, *problems])
 
 
-def run_build(project_path: str) -> str:
+def run_sync(project_path: str) -> str:
     # install all dependencies needed for projects
     path = (WORKSPACE / project_path).resolve()
     if not path.is_relative_to(WORKSPACE) or not path.is_dir():
@@ -108,12 +108,12 @@ def run_build(project_path: str) -> str:
     for command in commands:
         program = shutil.which(command[0])
         if program is None:
-            return f"Build failed: '{command[0]}' not installed."
+            return f"Sync failed: '{command[0]}' not installed."
 
         result = run_command([program, *command[1:]], path, timeout=300)
 
         if result.returncode != 0:
             errors = (result.stdout + result.stderr).splitlines()
-            return "\n".join([f"Build failed in '{' '.join(command)}':", *errors[:10]])
+            return "\n".join([f"Sync failed in '{' '.join(command)}':", *errors[:10]])
 
-    return "Build OK"
+    return "Sync OK"

@@ -3,7 +3,7 @@ default_install_hook_types: [pre-commit, pre-push]
 repos:
   - repo: local
     hooks:
-      #On each commit
+      #on each commit
       - id: ruff-format
         name: ruff format
         entry: uv run ruff format
@@ -21,9 +21,9 @@ repos:
         entry: uv run mypy
         language: system
         types: [python]
-        pass_filenames: false   # usa os "files" do pyproject.toml
+        pass_filenames: false   #use pyproject.toml
 
-      #On each push
+      #on each push
       - id: pytest
         name: pytest
         entry: uv run pytest

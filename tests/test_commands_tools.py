@@ -61,23 +61,21 @@ def test_run_lint_mypy_error(project: Path) -> None:
     assert commands.run_lint("proj").startswith("1 problems (0 ruff, 1 mypy)")
 
 
-def test_run_build(project: Path) -> None:
-    assert commands.run_build("proj") == "Build OK"
+def test_run_sync(project: Path) -> None:
+    assert commands.run_sync("proj") == "Build OK"
 
 
-def test_run_build_syntax_error(project: Path) -> None:
+def test_run_sync_syntax_error(project: Path) -> None:
     # a file with a syntax error makes the build fail
     (project / "src" / "broken.py").write_text("broken:\n", encoding="utf-8")
-    assert commands.run_build("proj").startswith("Build failed in")
+    assert commands.run_sync("proj").startswith("Build failed in")
 
 
-def test_run_build_not_installed(
-    project: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_run_sync_not_installed(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # rust project (cargo.toml) when cargo is not installed
     # returns an error without running anything
     (project / "Cargo.toml").write_text("", encoding="utf-8")
     monkeypatch.setattr(
         shutil, "which", lambda name: None
     )  # pretend no program is installed
-    assert commands.run_build("proj") == "Build failed: 'cargo' not installed."
+    assert commands.run_sync("proj") == "Build failed: 'cargo' not installed."
