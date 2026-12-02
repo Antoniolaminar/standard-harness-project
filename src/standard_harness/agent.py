@@ -1,13 +1,22 @@
 import json
 import subprocess
+from typing import Any
 
-from standard_harness.config import client, MODEL, MAX_STEPS, TOOL_SCHEMAS, SYSTEM_PROMPT
+from openai.types.chat import ChatCompletionMessageFunctionToolCall
+
+from standard_harness.config import (
+    MAX_STEPS,
+    MODEL,
+    SYSTEM_PROMPT,
+    TOOL_SCHEMAS,
+    client,
+)
 from standard_harness.tools import TOOLS
 
-history = [{"role": "system", "content": SYSTEM_PROMPT}]
+history: list[Any] = [{"role": "system", "content": SYSTEM_PROMPT}]
 
 
-def run_tool(call) -> str:
+def run_tool(call: ChatCompletionMessageFunctionToolCall) -> str:
     # run one tool call and return its result as text
     name = call.function.name
     try:
@@ -18,7 +27,9 @@ def run_tool(call) -> str:
         return TOOLS[name](**args)
     except subprocess.TimeoutExpired as e:
         return f"Error: command timed out after {e.timeout} seconds."
-    except Exception as e:  # bad JSON, wrong args, etc. -> tell the model instead of crashing
+    except (
+        Exception
+    ) as e:  # bad JSON, wrong args, etc. -> tell the model instead of crashing
         return f"Error running {name}: {e}"
 
 
@@ -37,8 +48,10 @@ def chat(user_message: str) -> str:
             return message.content or ""
 
         for call in message.tool_calls:
-            history.append(
-                {"role": "tool", "tool_call_id": call.id, "content": run_tool(call)}
-            )
+            if call.type == "function":
+                result = run_tool(call)
+            else:
+                result = "Error: only function tools are supported."
+            history.append({"role": "tool", "tool_call_id": call.id, "content": result})
 
     return "too many steps"
