@@ -260,4 +260,42 @@
       }
     }
   }
+  {
+    "type": "function",
+    "function": {
+      "name": "docker_setup",
+      "description": "Create a Dockerfile and .dockerignore for a supported project (pyproject.toml, package.json, Cargo.toml, go.mod, pom.xml). Does not overwrite an existing Dockerfile.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": "Path of the project directory relative to the workspace root."
+          }
+        },
+        "required": ["project_path"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "docker_build",
+      "description": "Build a Docker image for a project that already has a Dockerfile.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": "Path of the project directory relative to the workspace root."
+          },
+          "image_name": {
+            "type": "string",
+            "description": "Optional Docker image tag name. Defaults to the project folder name."
+          }
+        },
+        "required": ["project_path"]
+      }
+    }
+  }
 ]
