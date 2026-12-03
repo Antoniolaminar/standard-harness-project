@@ -110,6 +110,54 @@ git_switch - Cria ou altera para um outro branch para não alterar o main do pro
 git_commit - Adiciona todos os ficheiros alterados e faz um commit com uma mensagem que explicita oque mudou.
 git_setup - Usualmente o primeiro comando git a ser utilizado, verifica se o projeto é git, caso não seja inicializa o git. Após isso é realizado o setup padrao de nome e email em que vão ser realizados os commit, todos os projetos tem configs locais e só são pedidos informações que faltam.
 
+### Tools de criação de projetos e infraestrutura
+São compostas por:
+
+    new_project
+    ci_setup
+    docker_setup
+    docker_build
+
+Estas tools criam o esqueleto de um projeto e a infraestrutura à sua volta. Os ficheiros são gerados a partir de templates>
+
+new_project - cria um projeto Python novo no workspace a partir do template. O nome só pode ter letras minúsculas, números>
+ci_setup - cria um workflow de CI do GitHub Actions (`.github/workflows/ci.yml`) num projeto já existente, escolhido pelo >
+docker_setup - cria um `Dockerfile` e um `.dockerignore` para o projeto, escolhidos pelo tipo de projeto (Python, Node, Ru>
+docker_build - constrói a imagem Docker de um projeto que já tenha `Dockerfile`. Requer o Docker instalado.
+
+O `AGENTS.md` gerado em cada projeto novo descreve os comandos de instalação, teste, lint e tipos e as regras do projeto. >
+
+Um exemplo de fluxo completo, em que o agente encadeia as tools, é: new_project, git_setup, git_switch, ci_setup (se neces>
+
+## Docker
+
+A harness pode correr num contentor, o que dá um ambiente igual em qualquer máquina. O `Dockerfile` está na raiz do reposi>
+
+```
+docker build -t standard-harness .
+docker run --rm -it --env-file .env -v "$PWD/workspace:/app/workspace" -v "$PWD/logs:/app/logs" standard-harness
+```
+
+O `.env` entra em tempo de execução (`--env-file`) e nunca dentro da imagem. A imagem de base é definida pelo argumento `U>
+
+```
+docker build --build-arg UV_TAG=<outra-tag> -t standard-harness .
+```
+
+Se o modelo local (Ollama) estiver na máquina anfitriã, dentro do contentor o `localhost` já não é a máquina anfitriã, por>
+
+## Logs e diagnóstico
+
+Além do que aparece no terminal, a harness regista cada chamada a uma tool em `logs/harness.log`, com data e hora, nome da>
+
+```
+tail -n 20 logs/harness.log
+tail -f logs/harness.log
+grep ERROR logs/harness.log
+```
+
+A pasta `logs/` está no `.gitignore` e no `.dockerignore`. A API key nunca é registada.
+
 ## Limitações
 
 ### Limitações ligadas ao código
@@ -123,6 +171,14 @@ Em relação ao código do projeto e de suas tools:
     O read_file não lê ficheiros binários
     Existe um limite de passos que pode ser util para prevenir loops mas também pode limitar projetos grandes
     Só pode ser realizado uma sessão por vez no chat com o agente
+    O ci_setup e o docker_setup só cobrem cinco tipos de projeto (Python, Node, Rust, Go e Maven) e os ficheiros gerados s>
+    O CI gerado só funciona com GitHub Actions
+    A harness não cria o repositório remoto no GitHub nem faz push
+    O docker_build requer o Docker instalado
+    O código gerado pelos projetos corre na máquina do utilizador e não dentro de um contentor isolado
+    As imagens Docker não são analisadas à procura de vulnerabilidades
+    Os logs crescem sem limite
+
 
 ### Limitações ligadas ao modelo da IA
 Caso seja utilizado um modelo fraco, é possível:
@@ -134,3 +190,4 @@ Caso seja utilizado um modelo fraco, é possível:
     Conhecimento limitado
     O mesmo pedido pode dar resultados diferentes, alguns inferiores a outros
     Pode afirmar que fez algo que na realidade não fez
+    
