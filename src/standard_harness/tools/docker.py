@@ -156,7 +156,7 @@ def docker_build(project_path: str, image_name: str = "") -> str:
     try:
         result = run_command([program, "build", "-t", name, "."], path, timeout=600)
     except subprocess.TimeoutExpired:
-        return f"Docker build failed due to timeout for '{name}"
+        return f"Docker build timed out for '{name}'."
 
     if result.returncode != 0:
         errors = (result.stdout + result.stderr).splitlines()
