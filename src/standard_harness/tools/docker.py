@@ -1,5 +1,6 @@
 import re
 import shutil
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -100,7 +101,7 @@ def _rust_bin(path: Path) -> str | None:
 
 
 def _image_name(raw: str) -> str:
-    name = re.sub(r"[^a-z0-9_.-]", "-", raw.lower()).strip("-.")
+    name = re.sub(r"[^a-z0-9_.-]", "-", raw.lower()).strip("-._")
     return name or "project"
 
 
@@ -151,7 +152,11 @@ def docker_build(project_path: str, image_name: str = "") -> str:
         return "Build failed: 'docker' not installed."
 
     name = _image_name(image_name or path.name)
-    result = run_command([program, "build", "-t", name, "."], path, timeout=600)
+
+    try:
+        result = run_command([program, "build", "-t", name, "."], path, timeout=600)
+    except subprocess.TimeoutExpired:
+        return f"Docker build failed due to timeout for '{name}"
 
     if result.returncode != 0:
         errors = (result.stdout + result.stderr).splitlines()
