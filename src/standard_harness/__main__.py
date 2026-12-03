@@ -1,8 +1,17 @@
 import io
+import logging
 import sys
+from pathlib import Path
 
 from standard_harness.agent import chat
-from standard_harness.config import MODEL
+from standard_harness.config import MODEL, PROJECT_ROOT
+
+Path("logs").mkdir(exist_ok=True)
+logging.basicConfig(
+    filename="logs/harness.log",
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+)
 
 
 def main() -> None:
@@ -15,6 +24,14 @@ def main() -> None:
             print("\nassistant:", chat(question))
     except EOFError, KeyboardInterrupt:
         print("\nbye!")
+
+    log_dir = PROJECT_ROOT / "logs"
+    log_dir.mkdir(exist_ok=True)
+    logging.basicConfig(
+        filename=log_dir / "harness.log",
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+    )
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 import json
+import logging
 import subprocess
+import time
 from typing import Any
 
 from openai.types.chat import ChatCompletionMessageFunctionToolCall
@@ -13,24 +15,48 @@ from standard_harness.config import (
 )
 from standard_harness.tools import TOOLS
 
+log = logging.getLogger("standard_harness")
+
 history: list[Any] = [{"role": "system", "content": SYSTEM_PROMPT}]
 
 
 def run_tool(call: ChatCompletionMessageFunctionToolCall) -> str:
     # run one tool call and return its result as text
     name = call.function.name
+
+    # 1. the tool must exist
+    if name not in TOOLS:
+        log.error("unknown tool=%s", name)
+        return f"Error: unknown tool '{name}'."
+
+    # 2. the arguments must be valid JSON (after this, `args` always exists)
     try:
         args = json.loads(call.function.arguments or "{}")
-        print(f"  [tool] {name}({args})")  # dev debug message
-        if name not in TOOLS:
-            return f"Error: unknown tool '{name}'."
-        return TOOLS[name](**args)
+    except json.JSONDecodeError as e:
+        log.error("tool=%s invalid arguments: %s", name, e)
+        return f"Error: invalid arguments for {name}: {e}"
+
+    print(f"  [tool] {name}({args})")  # dev debug message
+
+    # 3. run the tool and count the time for the logs
+    start = time.perf_counter()
+    try:
+        result = TOOLS[name](**args)
     except subprocess.TimeoutExpired as e:
+        log.error("tool=%s timed out after %s seconds", name, e.timeout)
         return f"Error: command timed out after {e.timeout} seconds."
-    except (
-        Exception
-    ) as e:  # bad JSON, wrong args, etc. -> tell the model instead of crashing
+    except Exception as e:  # noqa: BLE001  (bad args, tool bugs... never crash the loop)
+        log.error("tool=%s args=%s failed: %s", name, args, e)
         return f"Error running {name}: {e}"
+
+    log.info(
+        "tool=%s args=%s result_chars=%d seconds=%.2f",
+        name,
+        args,
+        len(str(result)),
+        time.perf_counter() - start,
+    )
+    return result
 
 
 def chat(user_message: str) -> str:

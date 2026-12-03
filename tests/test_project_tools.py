@@ -73,3 +73,11 @@ def test_new_project_lint_clean(workspace: Path) -> None:
     # the template code has no ruff or mypy problems
     project.new_project("calc")
     assert commands.run_lint("calc") == "No problems with lint"
+
+
+def test_new_project_creates_agents_md(workspace: Path) -> None:
+    # any created project must have an AGENTS.md file
+    project.new_project("demo")
+    content = (workspace / "demo" / "AGENTS.md").read_text(encoding="utf-8")
+    assert "uv run pytest" in content
+    assert "{{name}}" not in content

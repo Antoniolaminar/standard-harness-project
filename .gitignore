@@ -6,6 +6,7 @@
 __pycache__/
 *.py[oc]
 .pytest_cache/
+logs/
 
 # Ficheiros de trabalho do agente (mantém só a pasta)
 workspace/*
