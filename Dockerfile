@@ -1,5 +1,5 @@
 # Check that this tag exists for the Python version in pyproject.toml.
-ARG UV_TAG=python3.15-rc-trixie
+ARG UV_TAG=python3.15-trixie
 FROM ghcr.io/astral-sh/uv:${UV_TAG}
 
 # the git_* tools run git inside the container

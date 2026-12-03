@@ -158,36 +158,5 @@ grep ERROR logs/harness.log
 
 A pasta `logs/` está no `.gitignore` e no `.dockerignore`. A API key nunca é registada.
 
-## Limitações
 
-### Limitações ligadas ao código
-Em relação ao código do projeto e de suas tools:
-
-    Testes e lint só suportam projetos Python
-    Sync de dependências suporta uma pequena gama de linguagens e é necessária a instalação própria do pacote utilizado
-    Em projetos muito grandes o timeout de algumas tools pode ser inferior ao mínimo necessário
-    O git_setup necessita um input para projetos novos
-    O list_files lista ficheiros de forma recursiva, oque apesar de dar mais contexto para o agente pode gerar outputs muito extensos
-    O read_file não lê ficheiros binários
-    Existe um limite de passos que pode ser util para prevenir loops mas também pode limitar projetos grandes
-    Só pode ser realizado uma sessão por vez no chat com o agente
-    O ci_setup e o docker_setup só cobrem cinco tipos de projeto (Python, Node, Rust, Go e Maven) e os ficheiros gerados s>
-    O CI gerado só funciona com GitHub Actions
-    A harness não cria o repositório remoto no GitHub nem faz push
-    O docker_build requer o Docker instalado
-    O código gerado pelos projetos corre na máquina do utilizador e não dentro de um contentor isolado
-    As imagens Docker não são analisadas à procura de vulnerabilidades
-    Os logs crescem sem limite
-
-
-### Limitações ligadas ao modelo da IA
-Caso seja utilizado um modelo fraco, é possível:
-
-    Má utilização de suas tool
-    Loops indesejados que gastam todos os seus passos permitidos
-    Dificuldade em realizar tarefas com muitos passos(pode ser necessária o pedido de pequenas porções do projeto por vez)
-    Pode funcionar melhor em inglês do que qualquer outro idioma
-    Conhecimento limitado
-    O mesmo pedido pode dar resultados diferentes, alguns inferiores a outros
-    Pode afirmar que fez algo que na realidade não fez
     

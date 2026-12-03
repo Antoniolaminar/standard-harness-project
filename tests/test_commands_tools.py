@@ -61,13 +61,23 @@ def test_run_lint_mypy_error(project: Path) -> None:
     assert commands.run_lint("proj").startswith("1 problems (0 ruff, 1 mypy)")
 
 
-def test_run_sync(project: Path) -> None:
+def test_run_sync_unknown_project(project: Path) -> None:
+    # a folder without pyproject.toml, package.json, ... is not supported
+    assert commands.run_sync("proj").startswith("Sync failed: unknown project type")
+
+
+def test_run_sync(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # a command that succeeds returns Sync OK
+    # (README.md is used as marker and python as a fake install command)
+    fake = {"README.md": [[sys.executable, "-c", "pass"]]}
+    monkeypatch.setattr(commands, "SYNC_COMMANDS", fake)
     assert commands.run_sync("proj") == "Sync OK"
 
 
-def test_run_sync_syntax_error(project: Path) -> None:
-    # a file with a syntax error makes the Sync fail
-    (project / "src" / "broken.py").write_text("broken:\n", encoding="utf-8")
+def test_run_sync_command_fails(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # a command that fails returns Sync failed with the command
+    fake = {"README.md": [[sys.executable, "-c", "raise SystemExit(1)"]]}
+    monkeypatch.setattr(commands, "SYNC_COMMANDS", fake)
     assert commands.run_sync("proj").startswith("Sync failed in")
 
 
@@ -79,3 +89,24 @@ def test_run_sync_not_installed(project: Path, monkeypatch: pytest.MonkeyPatch) 
         shutil, "which", lambda name: None
     )  # pretend no program is installed
     assert commands.run_sync("proj") == "Sync failed: 'cargo' not installed."
+
+
+def test_run_build_unknown_project(project: Path) -> None:
+    # a folder without pyproject.toml, package.json, ... is not supported
+    assert commands.run_build("proj").startswith("Build failed: unknown project type")
+
+
+def test_run_build(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # a command that succeeds returns Build OK
+    fake = {"README.md": [[sys.executable, "-c", "pass"]]}
+    monkeypatch.setattr(commands, "BUILD_COMMANDS", fake)
+    assert commands.run_build("proj") == "Build OK"
+
+
+def test_run_build_command_fails(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # a command that fails returns Build failed with the command
+    fake = {"README.md": [[sys.executable, "-c", "raise SystemExit(1)"]]}
+    monkeypatch.setattr(commands, "BUILD_COMMANDS", fake)
+    assert commands.run_build("proj").startswith("Build failed in")

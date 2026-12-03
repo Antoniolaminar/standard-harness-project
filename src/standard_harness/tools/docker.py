@@ -21,7 +21,7 @@ target
 
 TEMPLATES = {
     "python": """\
-FROM ghcr.io/astral-sh/uv:python{python_version}-bookworm-slim
+FROM ghcr.io/astral-sh/uv:python{python_version}-trixie-slim
 WORKDIR /app
 COPY pyproject.toml uv.lock* ./
 RUN uv sync --no-install-project

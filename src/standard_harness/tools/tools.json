@@ -3,7 +3,7 @@
     "type": "function",
     "function": {
       "name": "new_project",
-      "description": "Create a new Python project in the workspace with a ready structure: source folder, tests, lint config (ruff, mypy), CI workflow, pre-commit, README and AGENTS.md. It does not create the git repository. Use this instead of make_dir when the user asks for a new project and use as default when asked for a project, if the user ask for any other type of project just ignore this tool. After it, run whatever file manipulation tool you need to complete the project, git_setup to create the git repository and run_sync to install the dependencies.",
+      "description": "Create a new Python project in the workspace with a ready structure: source folder, tests, lint config (ruff, mypy), CI workflow, pre-commit, README and AGENTS.md. It does not create the git repository. Use this instead of make_dir when the user asks for a new project and use as default when asked for a project, if the user ask for any other type of project just ignore this tool, check if the project already exist before using this tool. After it, run whatever file manipulation tool you need to complete the project, git_setup to create the git repository and run_sync to install the dependencies.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -138,6 +138,25 @@
     "function": {
       "name": "run_sync",
       "description": "Install dependencies of the supported project type, supported types(pyproject.toml, package.json, pom.xml, Cargo.toml, go.mod)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": "Path of the directory that contain the project, relative to the workspace root."
+          }
+        },
+        "required": [
+          "project_path"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "run_build",
+      "description": "Make a build of the supported project type, supported types(pyproject.toml, package.json, pom.xml, Cargo.toml, go.mod)",
       "parameters": {
         "type": "object",
         "properties": {

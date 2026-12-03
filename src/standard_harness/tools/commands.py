@@ -5,14 +5,21 @@ from pathlib import Path
 
 from standard_harness.config import WORKSPACE
 
-BUILD_COMMANDS = {  # all project types supported to build
-    "pyproject.toml": [["uv", "sync"], [sys.executable, "-m", "compileall", "-q", "."]],
-    "package.json": [["npm", "install"], ["npm", "run", "build", "--if-present"]],
-    "pom.xml": [["mvn", "-q", "package", "-DskipTests"]],
-    "Cargo.toml": [["cargo", "build"]],
+SYNC_COMMANDS = {  # install the dependencies of each project type
+    "pyproject.toml": [["uv", "sync"]],
+    "package.json": [["npm", "install"]],
+    "pom.xml": [["mvn", "-q", "dependency:resolve"]],
+    "Cargo.toml": [["cargo", "fetch"]],
+    "go.mod": [["go", "mod", "download"]],
+}
+
+BUILD_COMMANDS = {  # build the final artifact of each project type
+    "pyproject.toml": [["uv", "build"]],  # dist/*.whl and dist/*.tar.gz
+    "package.json": [["npm", "run", "build", "--if-present"]],
+    "pom.xml": [["mvn", "-q", "package", "-DskipTests"]],  # target/*.jar
+    "Cargo.toml": [["cargo", "build", "--release"]],  # target/release/
     "go.mod": [["go", "build", "./..."]],
 }
-DEFAULT_COMMANDS = [[sys.executable, "-m", "compileall", "-q", "."]]
 
 
 def run_command(
@@ -94,26 +101,48 @@ def run_lint(project_path: str) -> str:
     return "\n".join([header, *problems])
 
 
-def run_sync(project_path: str) -> str:
-    # install all dependencies needed for projects
+def run_project_commands(
+    project_path: str, commands_by_type: dict[str, list[list[str]]], action: str
+) -> str:
+    # find the project type by its marker file and run its commands
+    # (shared by run_sync and run_build)
     path = (WORKSPACE / project_path).resolve()
     if not path.is_relative_to(WORKSPACE) or not path.is_dir():
         return f"Error: '{project_path}' is not a project folder in the workspace."
 
     commands = next(
-        (cmds for marker, cmds in BUILD_COMMANDS.items() if (path / marker).is_file()),
-        DEFAULT_COMMANDS,
+        (
+            cmds
+            for marker, cmds in commands_by_type.items()
+            if (path / marker).is_file()
+        ),
+        None,
     )
+    if commands is None:
+        supported = ", ".join(commands_by_type)
+        return f"{action} failed: unknown project type. Supported: {supported}."
 
     for command in commands:
         program = shutil.which(command[0])
         if program is None:
-            return f"Sync failed: '{command[0]}' not installed."
+            return f"{action} failed: '{command[0]}' not installed."
 
         result = run_command([program, *command[1:]], path, timeout=300)
 
         if result.returncode != 0:
             errors = (result.stdout + result.stderr).splitlines()
-            return "\n".join([f"Sync failed in '{' '.join(command)}':", *errors[:10]])
+            return "\n".join(
+                [f"{action} failed in '{' '.join(command)}':", *errors[:10]]
+            )
 
-    return "Sync OK"
+    return f"{action} OK"
+
+
+def run_sync(project_path: str) -> str:
+    # install all dependencies of the project
+    return run_project_commands(project_path, SYNC_COMMANDS, "Sync")
+
+
+def run_build(project_path: str) -> str:
+    # build the final artifact of the project (package, jar, binary)
+    return run_project_commands(project_path, BUILD_COMMANDS, "Build")
