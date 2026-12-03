@@ -56,6 +56,8 @@ A harness ínclui diversas tools que auxiliam na produção de um projeto, no ca
     git_switch
     git_commit
     git_setup
+    docker_setup
+    docker_build
 
 ### Tools de manipulação de ficheiros
 São compostas por:

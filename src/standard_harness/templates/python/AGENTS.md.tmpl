@@ -1,0 +1,18 @@
+# AGENTS.md
+
+Instructions for coding agents working on `{{name}}`.
+
+## Commands
+
+- Install dependencies: `uv sync`
+- Run: `uv run python -m {{name}}`
+- Tests: `uv run pytest -q`
+- Lint: `uv run ruff check .`
+- Format: `uv run ruff format .`
+- Types: `uv run mypy .`
+
+## Rules
+
+- Code lives in `src/{{name}}/`, tests in `tests/`.
+- Every change needs a test and must pass the commands above.
+- Never commit secrets or `.env` files.
