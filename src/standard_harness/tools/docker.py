@@ -1,4 +1,5 @@
 import re
+from pathlib import Path
 import shutil
 import tomllib
 
@@ -80,7 +81,7 @@ MARKERS = [
 ]
 
 
-def _python_cmd(path) -> str:
+def _python_cmd(path: Path) -> str:
     # run src/<package> if it has a __main__.py, otherwise just open python
     src = path / "src"
     if src.is_dir():
@@ -90,10 +91,10 @@ def _python_cmd(path) -> str:
     return '["uv", "run", "python"]'
 
 
-def _rust_bin(path) -> str | None:
+def _rust_bin(path: Path) -> str | None:
     try:
         data = tomllib.loads((path / "Cargo.toml").read_text(encoding="utf-8"))
-        return data["package"]["name"]
+        return str(data["package"]["name"])
     except (KeyError, tomllib.TOMLDecodeError):
         return None
 

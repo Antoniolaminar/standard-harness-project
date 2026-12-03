@@ -21,5 +21,5 @@ TOOLS: dict[str, Callable[..., str]] = {
     "git_commit": git_commit,
     "git_setup": git_setup,
     "docker_build": docker_build,
-    "docker_setup": docker_setup
+    "docker_setup": docker_setup,
 }
