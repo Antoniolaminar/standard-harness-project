@@ -1,5 +1,24 @@
 [
   {
+    "type": "function",
+    "function": {
+      "name": "new_project",
+      "description": "Create a new Python project in the workspace with a ready structure: source folder, tests, lint config (ruff, mypy), CI workflow, pre-commit, README and AGENTS.md. It does not create the git repository. Use this instead of make_dir when the user asks for a new project and use as default when asked for a project, if the user ask for any other type of project just ignore this tool. After it, run whatever file manipulation tool you need to complete the project, git_setup to create the git repository and run_sync to install the dependencies.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Project name: lowercase letters, numbers and '_', starting with a letter (no spaces or '-'). Example: 'my_calculator'."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  },
+  {
   "type": "function",
   "function": {
     "name": "list_files",

@@ -25,7 +25,7 @@ Para o funcionamento da harness é ainda necessário uma API ou modelo local de 
 ### Setup da API
 Para maior segurança, o setup da API é realizado em um ficheiro .env situado no diretório principal do projeto e conta com as seguintes variáveis:
 
-    -LLM_BASE_URL - O URL que leva a sua API. Em caso de um modelo deverá utilizar o localhost com a porta em que o servidor esta aivo.
+    -LLM_BASE_URL - O URL que leva a sua API. Em caso de um modelo local deverá utilizar o localhost com a porta em que o servidor esta aivo.
     -LLM_API_KEY - Sua API key.
     -LLM_MODEL - O modelo que irá ser utilizado nos chamados à harness.
 
@@ -45,25 +45,25 @@ Nesta etapa poderá colocar qualquer prompt na inteligência artifical. Em rela�
 
 A harness ínclui diversas tools que auxiliam na produção de um projeto, no caso da criação de um projeto do ínicio pode ser útil o conhecimento das ferramentas disponíveis:
 
-    -list_files
-    -read_file
-    -make_dir
-    -delete_file
-    -run_tests
-    -run_lint
-    -run_sync
-    -git_status
-    -git_switch
-    -git_commit
-    -git_setup
+    list_files
+    read_file
+    make_dir
+    delete_file
+    run_tests
+    run_lint
+    run_sync
+    git_status
+    git_switch
+    git_commit
+    git_setup
 
 ### Tools de manipulação de ficheiros
 São compostas por:
 
-    -list_files
-    -read_file
-    -make_dir
-    -delete_file
+    list_files
+    read_file
+    make_dir
+    delete_file
 
 Estas tools podem manipular ficheiros de várias formas, apesar de manipulações sensíveis como deletar ficheiros é pedido uma autorização.
 
@@ -75,18 +75,18 @@ delete_file - permite deletar um ficheiro, porém, apenas com a permissão do ut
 ### Tools de manipulação de comandos tendo em vista práticas de engenharia de software
 São compostas por:
 
-    -run_tests
-    -run_lint
-    -run_sync
-    -run_build -placeholder
+    run_tests
+    run_lint
+    run_sync
+    run_build -placeholder
 
 Apesar da harness possuir a capacidade a criação de projetos em qualquer linguagem de programação pretendida, só consegue garantir testes e verificações de código de projetos python. A instalação de dependências é um pouco mais abrangente, pois permite (linguagem de programação - pacote necessário instalar previamente):
 
-    -Python - uv
-    -Java - Maven
-    -Javascript / Typescript - Node.js(npm)
-    -Rust - Rust
-    -Go - Go
+    Python - uv
+    Java - Maven
+    Javascript / Typescript - Node.js(npm)
+    Rust - Rust
+    Go - Go
 
 run_tests - utiliza pytest para testar código de um projeto.
 run_lint - utiliza ruff(teste de formatação, imports e estilo) e mypy(verificador de tipos) para padronizar o código e garantir a ausência de erros.
@@ -96,10 +96,10 @@ run_build -placeholder
 ### Tools de manipulação de comandos tendo em vista o git
 São compostas por:
 
-    -git_status
-    -git_switch
-    -git_commit
-    -git_setup
+    git_status
+    git_switch
+    git_commit
+    git_setup
 
 Além da criação de projetos, a harness possui tools especializas em controle de versão com git.
 
@@ -113,22 +113,22 @@ git_setup - Usualmente o primeiro comando git a ser utilizado, verifica se o pro
 ### Limitações ligadas ao código
 Em relação ao código do projeto e de suas tools:
 
-    -Testes e lint só suportam projetos Python
-    -Sync de dependências suporta uma pequena gama de linguagens e é necessária a instalação própria do pacote utilizado
-    -Em projetos muito grandes o timeout de algumas tools pode ser inferior ao mínimo necessário
-    -O git_setup necessita um input para projetos novos
-    -O list_files lista ficheiros de forma recursiva, oque apesar de dar mais contexto para o agente pode gerar outputs muito extensos
-    -O read_file não lê ficheiros binários
-    -Existe um limite de passos que pode ser util para prevenir loops mas também pode limitar projetos grandes
-    -Só pode ser realizado uma sessão por vez no chat com o agente
+    Testes e lint só suportam projetos Python
+    Sync de dependências suporta uma pequena gama de linguagens e é necessária a instalação própria do pacote utilizado
+    Em projetos muito grandes o timeout de algumas tools pode ser inferior ao mínimo necessário
+    O git_setup necessita um input para projetos novos
+    O list_files lista ficheiros de forma recursiva, oque apesar de dar mais contexto para o agente pode gerar outputs muito extensos
+    O read_file não lê ficheiros binários
+    Existe um limite de passos que pode ser util para prevenir loops mas também pode limitar projetos grandes
+    Só pode ser realizado uma sessão por vez no chat com o agente
 
 ### Limitações ligadas ao modelo da IA
 Caso seja utilizado um modelo fraco, é possível:
 
-    -Má utilização de suas tool
-    -Loops indesejados que gastam todos os seus passos permitidos
-    -Dificuldade em realizar tarefas com muitos passos(pode ser necessária o pedido de pequenas porções do projeto por vez)
-    -Pode funcionar melhor em inglês do que qualquer outro idioma
-    -Conhecimento limitado
-    -O mesmo pedido pode dar resultados diferentes, alguns inferiores a outros
-    -Pode afirmar que fez algo que na realidade não fez
+    Má utilização de suas tool
+    Loops indesejados que gastam todos os seus passos permitidos
+    Dificuldade em realizar tarefas com muitos passos(pode ser necessária o pedido de pequenas porções do projeto por vez)
+    Pode funcionar melhor em inglês do que qualquer outro idioma
+    Conhecimento limitado
+    O mesmo pedido pode dar resultados diferentes, alguns inferiores a outros
+    Pode afirmar que fez algo que na realidade não fez
