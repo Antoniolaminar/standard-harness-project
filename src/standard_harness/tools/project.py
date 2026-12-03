@@ -1,7 +1,9 @@
 import re
+import shutil
 from pathlib import Path
 
 from standard_harness.config import WORKSPACE
+from standard_harness.tools.commands import run_command
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "templates" / "python"
 
@@ -26,5 +28,14 @@ def new_project(name: str) -> str:
         destination.parent.mkdir(parents=True, exist_ok=True)
         name_replace = source.read_text(encoding="utf-8").replace("{{name}}", name)
         destination.write_text(name_replace, encoding="utf-8")
+
+    # generate uv.lock so the CI (uv sync --locked) installs the same versions
+    uv = shutil.which("uv")
+    if uv is None:
+        return f"Project '{name}' created, but uv.lock was not generated (no uv)."
+    result = run_command([uv, "lock", "--quiet"], target, timeout=300)
+    if result.returncode != 0:
+        error = (result.stderr or result.stdout).strip().splitlines()[:5]
+        return "\n".join([f"Project '{name}' created, but 'uv lock' failed:", *error])
 
     return f"Project '{name}' created."

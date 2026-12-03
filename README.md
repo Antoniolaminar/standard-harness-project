@@ -14,6 +14,7 @@ Antes da utilização do programa, é necessário a instalação das seguintes f
     -uv version 0.13.9
     -python version 3.15
     -git qualquer versão recente
+    -docker
 
 O programa utiliza o gestor de pacotes uv, para instalar todos os pacotes necessários utilize o comando:
 
@@ -35,9 +36,13 @@ O ficheiro .env é secreto e pessoal e não deve ser compartilhado.
 ## Utilização
 
 ### Utilização base
-Após toda a instalação dos pacotes e setup da API, podemos utilizar a harness com:
+Após toda a instalação dos pacotes e setup da API, podemos fazer setup do docker comu:
 
-    uv run standard-harness
+    `docker build -t standard-harness .`
+
+Para rodar o projeto após a build do docker estar pronta:
+
+    `docker run --rm -it --env-file .env -v "${PWD}/workspace:/app/workspace" -v "${PWD}/logs:/app/logs" standard-harness`
 
 Nesta etapa poderá colocar qualquer prompt na inteligência artifical. Em relação a criação de projetos o mesmo poderá ser feito com uma explicação do projeto e se necessário a estrutura que pretende, um dos exemplos de prompt é:
 
@@ -110,7 +115,7 @@ git_switch - Cria ou altera para um outro branch para não alterar o main do pro
 git_commit - Adiciona todos os ficheiros alterados e faz um commit com uma mensagem que explicita oque mudou.
 git_setup - Usualmente o primeiro comando git a ser utilizado, verifica se o projeto é git, caso não seja inicializa o git. Após isso é realizado o setup padrao de nome e email em que vão ser realizados os commit, todos os projetos tem configs locais e só são pedidos informações que faltam.
 
-### Tools de criação de projetos e infraestrutura
+### Tools de criação de projetos
 São compostas por:
 
     new_project

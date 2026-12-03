@@ -1,3 +1,5 @@
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -30,6 +32,7 @@ def test_new_project_creates_files(workspace: Path) -> None:
         ".github/workflows/ci.yml",
         "README.md",
         "src/calc/__init__.py",
+        "src/calc/__main__.py",
         "src/calc/main.py",
         "tests/test_main.py",
     ]:
@@ -45,6 +48,24 @@ def test_new_project_replaces_placeholders(workspace: Path) -> None:
     test_file = (created / "tests" / "test_main.py").read_text("utf-8")
     assert "from my_calc.main import add" in test_file
     assert "{{" not in test_file
+
+
+def test_new_project_runs_as_module(workspace: Path) -> None:
+    # `python -m <name>` runs the __main__.py of the template
+    project.new_project("calc")
+    result = subprocess.run(
+        [sys.executable, "-m", "calc"],
+        cwd=workspace / "calc" / "src",
+        capture_output=True,
+        text=True,
+    )
+    assert result.stdout == "2 + 3 = 5\n"
+
+
+def test_new_project_creates_lock(workspace: Path) -> None:
+    # uv.lock is generated, so the CI can use 'uv sync --locked'
+    project.new_project("calc")
+    assert (workspace / "calc" / "uv.lock").is_file()
 
 
 def test_new_project_already_exists(workspace: Path) -> None:

@@ -1,0 +1,10 @@
+from {{name}}.main import add
+
+
+def main() -> None:
+    # entry point: `uv run python -m {{name}}` (also used by the Dockerfile)
+    print(f"2 + 3 = {add(2, 3)}")
+
+
+if __name__ == "__main__":
+    main()
