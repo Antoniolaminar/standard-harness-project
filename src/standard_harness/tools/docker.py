@@ -1,7 +1,7 @@
 import re
-from pathlib import Path
 import shutil
 import tomllib
+from pathlib import Path
 
 from standard_harness.config import WORKSPACE
 from standard_harness.tools.commands import run_command
@@ -95,7 +95,7 @@ def _rust_bin(path: Path) -> str | None:
     try:
         data = tomllib.loads((path / "Cargo.toml").read_text(encoding="utf-8"))
         return str(data["package"]["name"])
-    except (KeyError, tomllib.TOMLDecodeError):
+    except KeyError, tomllib.TOMLDecodeError:
         return None
 
 
