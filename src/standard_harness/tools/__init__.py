@@ -1,6 +1,7 @@
 from collections.abc import Callable
 
 from standard_harness.tools.commands import run_lint, run_sync, run_tests
+from standard_harness.tools.docker import docker_build, docker_setup
 from standard_harness.tools.files import delete_file, list_files, make_dir, read_file
 from standard_harness.tools.git import git_commit, git_setup, git_status, git_switch
 from standard_harness.tools.project import new_project
@@ -19,4 +20,6 @@ TOOLS: dict[str, Callable[..., str]] = {
     "git_switch": git_switch,
     "git_commit": git_commit,
     "git_setup": git_setup,
+    "docker_build": docker_build,
+    "docker_setup": docker_setup
 }
