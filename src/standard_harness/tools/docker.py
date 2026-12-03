@@ -8,7 +8,7 @@ from standard_harness.tools.commands import run_command
 
 # Check that these image tags exist (and match the project's Python version)
 # before relying on them: registries change over time.
-PYTHON_VERSION = "3.13"
+PYTHON_VERSION = "3.15"
 
 DOCKERIGNORE = """\
 .git

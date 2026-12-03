@@ -7,8 +7,6 @@ from openai import OpenAI
 
 load_dotenv()
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-
 BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1")
 API_KEY = os.getenv("LLM_API_KEY", "ollama")
 MODEL = os.getenv("LLM_MODEL", "qwen3:1.7b")
@@ -16,7 +14,6 @@ MODEL = os.getenv("LLM_MODEL", "qwen3:1.7b")
 client = OpenAI(base_url=BASE_URL, api_key=API_KEY)
 MAX_STEPS = 25
 
-BASE_DIR = Path(__file__).resolve().parent  # current directory
 PACKAGE_DIR = Path(__file__).resolve().parent  # src/standard_harness
 PROJECT_ROOT = PACKAGE_DIR.parents[1]  # standard-harness/
 WORKSPACE = PROJECT_ROOT / "workspace"
