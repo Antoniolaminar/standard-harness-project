@@ -3,9 +3,11 @@ from collections.abc import Callable
 from standard_harness.tools.commands import run_lint, run_sync, run_tests
 from standard_harness.tools.files import delete_file, list_files, make_dir, read_file
 from standard_harness.tools.git import git_commit, git_setup, git_status, git_switch
+from standard_harness.tools.project import new_project
 
 # name exactly as the model will use
 TOOLS: dict[str, Callable[..., str]] = {
+    "new_project": new_project,
     "list_files": list_files,
     "read_file": read_file,
     "make_dir": make_dir,
