@@ -20,14 +20,13 @@ jobs:
           enable-cache: true
 
       # version = release tag without the "v" (v3 -> 3), only for this build
-      - run: uv version "${GITHUB_REF_NAME#v}" --frozen
+      # (--no-sync also updates uv.lock, which goes inside the .tar.gz)
+      - run: uv version "${GITHUB_REF_NAME#v}" --no-sync
 
       # same command the run_build tool uses for python projects
       # (BUILD_COMMAND in tools/commands.py)
       - run: uv build
 
-      - run: >-
-          gh release upload "$GITHUB_REF_NAME"
-          dist/* .env.example Dockerfile README.md docs/ARCHITECTURE.md
+      - run: gh release upload "$GITHUB_REF_NAME" dist/*
         env:
           GH_TOKEN: ${{ github.token }}
