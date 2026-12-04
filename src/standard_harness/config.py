@@ -14,9 +14,9 @@ MODEL = os.getenv("LLM_MODEL", "qwen3:1.7b")
 client = OpenAI(base_url=BASE_URL, api_key=API_KEY)  # initialize the AI as a variable
 MAX_STEPS = 35  # max steps the llm can use before forced to stop
 
-PACKAGE_DIR = Path(__file__).resolve().parent  # standard_harness/src/standard_harness/
+PACKAGE_DIR = Path(__file__).resolve().parent  # standard-harness/src/standard-harness/
 PROJECT_ROOT = PACKAGE_DIR.parents[1]  # standard-harness/
-WORKSPACE = PROJECT_ROOT / "workspace"  # standard_harness/workspace/
+WORKSPACE = PROJECT_ROOT / "workspace"  # standard-harness/workspace/
 TOOL_SCHEMAS = json.loads(
     (PACKAGE_DIR / "tools" / "tools.json").read_text(encoding="utf-8")
 )  # define what each tool can do
