@@ -1,5 +1,6 @@
 from collections.abc import Callable
 
+from standard_harness.tools.ci import ci_setup
 from standard_harness.tools.commands import run_build, run_lint, run_sync, run_tests
 from standard_harness.tools.docker import docker_build, docker_setup
 from standard_harness.tools.files import (
@@ -30,4 +31,5 @@ TOOLS: dict[str, Callable[..., str]] = {
     "git_setup": git_setup,
     "docker_build": docker_build,
     "docker_setup": docker_setup,
+    "ci_setup": ci_setup,
 }

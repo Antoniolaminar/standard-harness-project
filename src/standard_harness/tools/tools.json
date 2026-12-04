@@ -321,5 +321,24 @@
         "required": ["project_path"]
       }
     }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "ci_setup",
+      "description": "Create a GitHub Actions CI workflow (.github/workflows/ci.yml) for a Python project (requires pyproject.toml). Does not overwrite an existing workflow.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": "Project folder name relative to the workspace root with NO leading slash (e.g. 'my_app', NOT '/my_app')."
+          }
+        },
+        "required": [
+          "project_path"
+        ]
+      }
+    }
   }
 ]
