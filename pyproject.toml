@@ -1,7 +1,7 @@
 [project]
 name = "standard-harness"
 version = "0.1.0"
-description = "placeholder"
+description = "AI agent harness that creates, tests, lints, versions and put on containers python projects using an OpenAI-compatible LLM"
 readme = "README.md"
 authors = [
     { name = "JoaoSa66527", email = "fc66527@alunos.ciencias.ulisboa.pt" }

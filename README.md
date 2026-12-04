@@ -72,6 +72,7 @@ São compostas por:
     read_file
     make_dir
     delete_file
+    write_file
 
 Estas tools podem manipular ficheiros de várias formas, apesar de manipulações sensíveis como deletar ficheiros é pedido uma autorização.
 
@@ -79,6 +80,7 @@ list_files - permite a listagem de todos os ficheiros da workspace ou caso seja 
 read_file - permite ler o conteúdo de um ficheiro, útil a harness em edições de ficheiros ou análise de um projeto já existente.
 make_dir - permite a criação de diretórios em um caminho especificado.
 delete_file - permite deletar um ficheiro, porém, apenas com a permissão do utilizador.
+write_file - permite escrever em ficheiros ou edita-los ao sobreescrever
 
 ### Tools de manipulação de comandos tendo em vista práticas de engenharia de software
 São compostas por:
@@ -86,7 +88,7 @@ São compostas por:
     run_tests
     run_lint
     run_sync
-    run_build -placeholder
+    run_build
 
 Apesar da harness possuir a capacidade a criação de projetos em qualquer linguagem de programação pretendida, só consegue garantir testes, verificações de código e isntalação de dependências de projetos python.
 
