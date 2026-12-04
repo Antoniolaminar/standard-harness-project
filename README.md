@@ -109,32 +109,32 @@ São compostas por:
     docker_setup
     docker_build
 
-Estas tools criam o esqueleto de um projeto e a infraestrutura à sua volta. Os ficheiros são gerados a partir de templates>
+Estas tools criam o esqueleto de um projeto e a infraestrutura à sua volta. Os ficheiros são gerados a partir de templates fixos para reduzir erros do LLM e garantir consistência entre projetos.
 
-- new_project - cria um projeto Python novo no workspace a partir do template. O nome só pode ter letras minúsculas, números>
-- docker_setup - cria um `Dockerfile` e um `.dockerignore` para o projeto Python
-- docker_build - constrói a imagem Docker de um projeto que já tenha `Dockerfile`. Requer o Docker instalado.
+- `new_project` - cria um projeto Python novo no workspace a partir do template (com `pyproject.toml`, `uv.lock`, estrutura `src/` e `tests/`, `.pre-commit-config.yaml`, workflow de CI e `AGENTS.md`). O nome só pode ter letras minúsculas, números e `_`, começando sempre por uma letra.
+- `docker_setup` - cria um `Dockerfile` e um `.dockerignore` para o projeto Python, sem sobrescrever ficheiros existentes.
+- `docker_build` - constrói a imagem Docker de um projeto que já tenha `Dockerfile`. Requer o Docker instalado na máquina.
 
-O `AGENTS.md` gerado em cada projeto novo descreve os comandos de instalação, teste, lint e tipos e as regras do projeto. >
+O `AGENTS.md` gerado em cada projeto novo descreve os comandos de instalação, teste, lint e tipos (`uv`, `pytest`, `ruff`, `mypy`) e as regras do projeto, servindo de guia para o agente durante o desenvolvimento.
 
-Um exemplo de fluxo completo, em que o agente encadeia as tools, é: new_project, git_setup, git_switch, (se neces>
+Um exemplo de fluxo completo, em que o agente encadeia as tools, é: `new_project` → `git_setup` → `git_switch` → edição de código (`read_file`/`write_file`) → `run_sync` → `run_tests` → `run_lint` → `git_commit` → `docker_setup` → `docker_build`.
 
 ## Docker
 
-A harness pode correr num contentor, o que dá um ambiente igual em qualquer máquina. O `Dockerfile` está na raiz do reposi>
+A harness pode correr num contentor Docker para garantir um ambiente igual em qualquer máquina. O `Dockerfile` na raiz usa a imagem oficial do `uv` com Python 3.15 e inclui `git` para as tools de controlo de versões.
 
-```
+```bash
 docker build -t standard-harness .
-docker run --rm -it --env-file .env -v "$PWD/workspace:/app/workspace" -v "$PWD/logs:/app/logs" standard-harness
+docker run --rm -it --env-file .env \
+  -v "$PWD/workspace:/app/workspace" \
+  -v "$PWD/logs:/app/logs" \
+  standard-harness
 ```
 
-O `.env` entra em tempo de execução (`--env-file`) e nunca dentro da imagem. A imagem de base é definida pelo argumento `U>
-
-```
-docker build --build-arg UV_TAG=<outra-tag> -t standard-harness .
-```
-
-Se o modelo local (Ollama) estiver na máquina anfitriã, dentro do contentor o `localhost` já não é a máquina anfitriã, por>
+- O `.env` entra apenas em tempo de execução (`--env-file`) e nunca fica guardado na imagem; o contentor só acede a `workspace/` e `logs/`.
+- A tag base é configurável em build com `docker build --build-arg UV_TAG=<tag> -t standard-harness .`.
+- **Ollama local (Linux):** usa `LLM_BASE_URL=http://host.docker.internal:11434/v1` no `.env` e acrescenta `--add-host=host.docker.internal:host-gateway` ao `docker run`.
+- **`docker_build`:** por segurança, o contentor da harness não monta o socket Docker do host, pelo que `docker_build` só funciona quando a harness corre diretamente na máquina anfitriã (`uv run python -m standard_harness`).
 
 ## Logs e diagnóstico
 
