@@ -27,6 +27,7 @@ def project(workspace: Path) -> Path:
 
 @pytest.fixture
 def git_project(project: Path) -> Path:
+    # create a git project with initial commit
     def run(*args: str) -> None:
         subprocess.run(["git", *args], cwd=project, check=True, capture_output=True)
 
@@ -39,32 +40,39 @@ def git_project(project: Path) -> Path:
 
 
 def fake_input(monkeypatch: pytest.MonkeyPatch, *answers: str) -> None:
+    # simulate user input
     inputs = iter(answers)
     monkeypatch.setattr("builtins.input", lambda prompt="": next(inputs))
 
 
 def test_git_status_clean(git_project: Path) -> None:
+    # no changes in project
     assert git.git_status("proj") == "No changes: working tree clean."
 
 
 def test_git_status_fail(project: Path) -> None:
+    # git status fail
     assert (git.git_status("proj")).startswith("Git error:")
 
 
 def test_git_status_changes(git_project: Path) -> None:
+    # git status change after changing project
     (git_project / "README.md").write_text("#test\n", encoding="utf-8")
     assert git.git_status("proj") == "M README.md"
 
 
 def test_git_switch_pass(git_project: Path) -> None:
+    # switch was successful
     assert git.git_switch("proj", "test_branch") == "The switch was successful"
 
 
 def test_git_switch_fail(project: Path) -> None:
+    # error when switching
     assert git.git_switch("proj", "test_branch").startswith("Git error:")
 
 
 def test_git_commit_clean(git_project: Path) -> None:
+    # nothing to commit
     assert (
         git.git_commit("proj", "commit message")
         == "No changes to commit: working tree clean."
@@ -72,15 +80,18 @@ def test_git_commit_clean(git_project: Path) -> None:
 
 
 def test_git_commit_fail_toadd(project: Path) -> None:
+    # error when commiting
     assert git.git_commit("proj", "commit message").startswith("Git error:")
 
 
 def test_git_commit_pass(git_project: Path) -> None:
+    # commit was successful
     (git_project / "README.md").write_text("#test\n", encoding="utf-8")
     assert git.git_commit("proj", "commit message").startswith("[main ")
 
 
 def test_git_commit_really_commits(git_project: Path) -> None:
+    # commit really commited to git
     (git_project / "README.md").write_text("#test\n", encoding="utf-8")
     git.git_commit("proj", "update readme")
     assert (
@@ -96,10 +107,12 @@ def test_git_commit_really_commits(git_project: Path) -> None:
 
 
 def test_git_setup_already_exist(git_project: Path) -> None:
+    # trying to setup an already setup project
     assert git.git_setup("proj") == "Git already set up: nothing to do."
 
 
 def test_git_setup_new_repo(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # setup of a new repository
     fake_input(monkeypatch, "test", "test@test.com")
     assert git.git_setup("proj") == (
         "Git setup: repository created , "
@@ -120,7 +133,9 @@ def test_git_setup_new_repo(project: Path, monkeypatch: pytest.MonkeyPatch) -> N
 
 
 def test_git_setup_repo_without_config(
-    project: Path, monkeypatch: pytest.MonkeyPatch
+    # name and email already setup
+    project: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     subprocess.run(["git", "init"], cwd=project, check=True, capture_output=True)
     fake_input(monkeypatch, "test", "test@test.com")
@@ -130,6 +145,7 @@ def test_git_setup_repo_without_config(
 
 
 def test_git_setup_name_missing(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # only name missing on setup
     subprocess.run(["git", "init"], cwd=project, check=True, capture_output=True)
     subprocess.run(
         ["git", "config", "--local", "user.email", "test@test.com"],
@@ -141,7 +157,9 @@ def test_git_setup_name_missing(project: Path, monkeypatch: pytest.MonkeyPatch) 
 
 
 def test_git_setup_email_missing(
-    project: Path, monkeypatch: pytest.MonkeyPatch
+    # only email missing on setup
+    project: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     subprocess.run(["git", "init"], cwd=project, check=True, capture_output=True)
     subprocess.run(
@@ -152,16 +170,19 @@ def test_git_setup_email_missing(
 
 
 def test_git_setup_empty_name(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # trying to setup with empty name
     fake_input(monkeypatch, "", "test@test.com")
     assert git.git_setup("proj") == "Error: user.name is required to set up git."
 
 
 def test_git_setup_empty_email(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # trying to setup with empty email
     fake_input(monkeypatch, "test", "")
     assert git.git_setup("proj") == "Error: user.email is required to set up git."
 
 
 def test_git_setup_init_fails(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # init fail
     def fake_run_command(
         cmd: list[str], cwd: Path, timeout: int = 30
     ) -> subprocess.CompletedProcess[str]:

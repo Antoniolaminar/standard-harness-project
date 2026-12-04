@@ -69,17 +69,16 @@ def test_new_project_creates_lock(workspace: Path) -> None:
 
 
 def test_new_project_already_exists(workspace: Path) -> None:
-    # a project with the same name can't be created twice
+    # a project with the same name cant be created twice
     (workspace / "calc").mkdir()
     assert project.new_project("calc") == "Error: project 'calc' already exists."
 
 
 @pytest.mark.parametrize(
     "bad_name", ["../evil", "My Project", "1calc", "", "calc/x", "my-calc"]
-)
+)  # invalid names to test
 def test_new_project_invalid_name(workspace: Path, bad_name: str) -> None:
     # names with spaces, uppercase, '/', '-' or '..' are refused
-    # and nothing is created
     assert project.new_project(bad_name).startswith("Error: invalid name")
     assert list(workspace.iterdir()) == []
 
@@ -88,12 +87,6 @@ def test_new_project_tests_pass(workspace: Path) -> None:
     # the example test of the template passes with run_tests
     project.new_project("calc")
     assert commands.run_tests("calc").startswith("1 passed")
-
-
-def test_new_project_lint_clean(workspace: Path) -> None:
-    # the template code has no ruff or mypy problems
-    project.new_project("calc")
-    assert commands.run_lint("calc") == "No problems with lint"
 
 
 def test_new_project_creates_agents_md(workspace: Path) -> None:

@@ -3,7 +3,7 @@
     "type": "function",
     "function": {
       "name": "new_project",
-      "description": "Create a new Python project in the workspace with a ready structure: source folder, tests, lint config (ruff, mypy), CI workflow, pre-commit, README and AGENTS.md. It does not create the git repository. Use this instead of make_dir when the user asks for a new project and use as default when asked for a project, if the user ask for any other type of project just ignore this tool, check if the project already exist before using this tool. After it, run whatever file manipulation tool you need to complete the project, git_setup to create the git repository and run_sync to install the dependencies.",
+      "description": "Create a new Python project from a template (source code, tests, lint config, CI, pre-commit, README and AGENTS.md). The template already creates the source and test files, so right after this tool call list_files with the project name to see the exact paths, and to change those files read them with read_file and then write the full new content with write_file. Use it only for new Python projects.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -39,7 +39,7 @@
     "type": "function",
     "function": {
       "name": "read_file",
-      "description": "Return the text content of one file in the workspace folder.",
+      "description": "Full path of the file from the workspace root, including the file name. Example: 'calculator/src/calculator/main.py'.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -58,7 +58,7 @@
     "type": "function",
     "function": {
       "name": "delete_file",
-      "description": "Delete the respective file iterativily in the workspace",
+      "description": "Delete one file in the workspace.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -77,7 +77,7 @@
     "type": "function",
     "function": {
       "name": "make_dir",
-      "description": "Creates a folder in the workspace. To create a new project use just its name, e.g. 'project5'. To create a folder inside an existing project, always start with the project name, e.g. 'project4/src' it can be used to generate folders inside folders as much as needed..",
+      "description": "Create a folder (and missing parent folders) in the workspace. Start with the project name, example: 'calculator/docs'.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -92,20 +92,44 @@
       }
     }
   },
+  {
+    "type": "function",
+    "function": {
+      "name": "write_file",
+      "description": "Create a file in the workspace and write text in it. Missing folders are created. If its needed to edit a file use this tool and overwrite what is already there, before that use read_file to guarantee there is nothing important or to get the code to edit.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "filepath": {
+            "type": "string",
+            "description": "Full path of the file from the workspace root, starting with the project name and including the file name, the same format used by read_file. Example: 'calculator/src/calculator/main.py'."
+          },
+          "content": {
+            "type": "string",
+            "description": "Full content of the file"
+          }
+        },
+        "required": [
+          "filepath",
+          "content"
+        ]
+      }
+    }
+  },
 
-  
+
 
   {
     "type": "function",
     "function": {
       "name": "run_tests",
-      "description": "Run all tests to ensure the program functions correctly",
+      "description": "Run the project tests with pytest. Returns the summary line and the name of each failed test. If a test fails, read the files, fix them with write_file and run the tests again.",
       "parameters": {
         "type": "object",
         "properties": {
           "project_path": {
             "type": "string",
-            "description": "Path of the directory that contain the tests inside a project relative to the workspace root."
+            "description": "Project folder relative to the workspace root, usually just the project name (not the tests folder). Example: 'calculator'."
           }
         },
         "required": [
@@ -118,7 +142,7 @@
     "type": "function",
     "function": {
       "name": "run_lint",
-      "description": "Run ruff and mypy verification",
+      "description": "Run ruff (auto-fixes simple problems in the files) and mypy (type checking). Returns the remaining problems, or 'No problems with lint'.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -137,7 +161,7 @@
     "type": "function",
     "function": {
       "name": "run_sync",
-      "description": "Install dependencies of the supported project type, supported types(pyproject.toml, package.json, pom.xml, Cargo.toml, go.mod)",
+      "description": "Install the dependencies of a Python project (pyproject.toml) with uv sync. Use it after new_project and after adding dependencies.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -156,7 +180,7 @@
     "type": "function",
     "function": {
       "name": "run_build",
-      "description": "Make a build of the supported project type, supported types(pyproject.toml, package.json, pom.xml, Cargo.toml, go.mod)",
+      "description": "Build a Python project (pyproject.toml) with uv build. Creates the wheel and source package in the dist folder.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -197,7 +221,7 @@
     "type": "function",
     "function": {
       "name": "git_switch",
-      "description": "Run git switch command to the branch it receives, can switch to an already existent branch or create one",
+      "description": "Initialize git in a project and set the local user.name and user.email (asks the user in the terminal if missing). Run it before git_switch and git_commit.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -221,7 +245,7 @@
     "type": "function",
     "function": {
       "name": "git_commit",
-      "description": "Run git add -A and git commit -m with a message",
+      "description": "Stage all changes (git add -A) and commit them. Use it after run_tests and run_lint pass.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -264,7 +288,7 @@
     "type": "function",
     "function": {
       "name": "docker_setup",
-      "description": "Create a Dockerfile and .dockerignore for a supported project (pyproject.toml, package.json, Cargo.toml, go.mod, pom.xml). Does not overwrite an existing Dockerfile.",
+      "description": "Create a Dockerfile and .dockerignore for a Python project (pyproject.toml), using uv. The image runs the package with 'python -m <package>'. Does not overwrite an existing Dockerfile.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -281,7 +305,7 @@
     "type": "function",
     "function": {
       "name": "docker_build",
-      "description": "Build a Docker image for a project that already has a Dockerfile.",
+      "description": "Build a Docker image for a project that already has a Dockerfile. Requires Docker installed on the machine running the harness.",
       "parameters": {
         "type": "object",
         "properties": {

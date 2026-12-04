@@ -36,7 +36,7 @@ O ficheiro .env é secreto e pessoal e não deve ser compartilhado.
 ## Utilização
 
 ### Utilização base
-Após toda a instalação dos pacotes e setup da API, podemos fazer setup do docker comu:
+Após toda a instalação dos pacotes e setup da API, podemos fazer setup do docker com:
 
     `docker build -t standard-harness .`
 
@@ -46,7 +46,7 @@ Para rodar o projeto após a build do docker estar pronta:
 
 Nesta etapa poderá colocar qualquer prompt na inteligência artifical. Em relação a criação de projetos o mesmo poderá ser feito com uma explicação do projeto e se necessário a estrutura que pretende, um dos exemplos de prompt é:
 
-    "placeholder"
+    "I want you to build a small Python calculator project called "calculator" using your tools, from start to finish. The calculator should support addition, subtraction, multiplication and division. Edit the main source file so it contains one function for each operation, all with type hints and taking two float numbers. The division function must raise a ValueError with the message "Cannot divide by zero" when the second number is zero. After that, edit the __main__ file so that running the project prints one example of each operation, and edit the test file so there is one test for each function and another test that confirms dividing by zero raises the ValueError. These files already exist, so read each one with read_file first and then write its full new content with write_file. When the code is ready, install the dependencies of the project and run the tests. If something fails, read the files again, fix the problem and run the tests until they all pass. Then run the lint and do the same thing, fixing any problem it reports until the code is clean. Once the tests and the lint pass, set up git in the project, move to a new branch called "feature/calculator" and commit everything with a message that explains the calculator was added with the four operations. To finish, create the Docker setup for the project and run a build of it."
 
 A harness ínclui diversas tools que auxiliam na produção de um projeto, no caso da criação de um projeto do ínicio pode ser útil o conhecimento das ferramentas disponíveis:
 
@@ -54,6 +54,7 @@ A harness ínclui diversas tools que auxiliam na produção de um projeto, no ca
     read_file
     make_dir
     delete_file
+    write_file
     run_tests
     run_lint
     run_sync
@@ -87,13 +88,7 @@ São compostas por:
     run_sync
     run_build -placeholder
 
-Apesar da harness possuir a capacidade a criação de projetos em qualquer linguagem de programação pretendida, só consegue garantir testes e verificações de código de projetos python. A instalação de dependências é um pouco mais abrangente, pois permite (linguagem de programação - pacote necessário instalar previamente):
-
-    Python - uv
-    Java - Maven
-    Javascript / Typescript - Node.js(npm)
-    Rust - Rust
-    Go - Go
+Apesar da harness possuir a capacidade a criação de projetos em qualquer linguagem de programação pretendida, só consegue garantir testes, verificações de código e isntalação de dependências de projetos python.
 
 run_tests - utiliza pytest para testar código de um projeto.
 run_lint - utiliza ruff(teste de formatação, imports e estilo) e mypy(verificador de tipos) para padronizar o código e garantir a ausência de erros.

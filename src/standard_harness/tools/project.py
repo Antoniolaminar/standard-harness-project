@@ -10,7 +10,7 @@ TEMPLATE = Path(__file__).resolve().parent.parent / "templates" / "python"
 
 def new_project(name: str) -> str:
     # create a new python project in the workspace from the template
-    if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", name):  # ensure the name is valid
         return (
             f"Error: invalid name '{name}'. Use lowercase letters, numbers "
             "and '_', starting with a letter."

@@ -81,9 +81,8 @@ Consiste em:
     make_dir
     delete_file
     write_file
-    edit_file
 
-A escolha das tools foi feita ao pensar no desenvolvimento manual de um projeto, por isso, demos capacidade a harness de listar ficheiros para poder ganhar contexto do projeto, ler um ficheiro para saber seu conteúdo, criar diretórios, deletar ficheiros, escrever novos ficheiros e editar ficheiros existentes, podendo assim criar qualquer tipo de projeto e realizar qualquer mudança necessária.
+A escolha das tools foi feita ao pensar no desenvolvimento manual de um projeto, por isso, demos capacidade a harness de listar ficheiros para poder ganhar contexto do projeto, ler um ficheiro para saber seu conteúdo, criar diretórios, deletar ficheiros e escrever ficheiros (novos ou reescrevendo os existentes), podendo assim criar qualquer tipo de projeto e realizar qualquer mudança necessária.
 
 ### project.py
 Consiste em:

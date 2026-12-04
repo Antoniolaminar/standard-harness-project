@@ -1,0 +1,32 @@
+name: CD
+
+# runs when a release is published on GitHub (Releases > Draft a new release)
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write # attach the build files to the release
+
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    steps:
+      # the commit of the release tag
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      # version = release tag without the "v" (v3 -> 3), only for this build
+      - run: uv version "${GITHUB_REF_NAME#v}" --frozen
+
+      # same command the run_build tool uses for python projects
+      # (BUILD_COMMAND in tools/commands.py)
+      - run: uv build
+
+      # the .whl and .tar.gz appear in the "Assets" of the release
+      - run: gh release upload "$GITHUB_REF_NAME" dist/*
+        env:
+          GH_TOKEN: ${{ github.token }}

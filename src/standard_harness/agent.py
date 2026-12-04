@@ -24,12 +24,12 @@ def run_tool(call: ChatCompletionMessageFunctionToolCall) -> str:
     # run one tool call and return its result as text
     name = call.function.name
 
-    # 1. the tool must exist
+    # the tool must exist
     if name not in TOOLS:
         log.error("unknown tool=%s", name)
         return f"Error: unknown tool '{name}'."
 
-    # 2. the arguments must be valid JSON (after this, `args` always exists)
+    # the arguments must be valid JSON
     try:
         args = json.loads(call.function.arguments or "{}")
     except json.JSONDecodeError as e:
@@ -38,14 +38,14 @@ def run_tool(call: ChatCompletionMessageFunctionToolCall) -> str:
 
     print(f"  [tool] {name}({args})")  # dev debug message
 
-    # 3. run the tool and count the time for the logs
+    # run the tool and count the time for the logs
     start = time.perf_counter()
     try:
         result = TOOLS[name](**args)
     except subprocess.TimeoutExpired as e:
         log.error("tool=%s timed out after %s seconds", name, e.timeout)
         return f"Error: command timed out after {e.timeout} seconds."
-    except Exception as e:  # noqa: BLE001  (bad args, tool bugs... never crash the loop)
+    except Exception as e:  # catch tool errors
         log.error("tool=%s args=%s failed: %s", name, args, e)
         return f"Error running {name}: {e}"
 
@@ -55,11 +55,12 @@ def run_tool(call: ChatCompletionMessageFunctionToolCall) -> str:
         args,
         len(str(result)),
         time.perf_counter() - start,
-    )
+    )  # log structure
     return result
 
 
 def chat(user_message: str) -> str:
+    # chat with the LLM
     history.append({"role": "user", "content": user_message})
 
     # agentic loop: keep calling the model until it stops asking for tools
@@ -68,7 +69,7 @@ def chat(user_message: str) -> str:
             model=MODEL, messages=history, tools=TOOL_SCHEMAS
         )
         message = response.choices[0].message
-        history.append(message)
+        history.append(message)  # append to history all tools used
 
         if not message.tool_calls:
             return message.content or ""
@@ -78,6 +79,7 @@ def chat(user_message: str) -> str:
                 result = run_tool(call)
             else:
                 result = "Error: only function tools are supported."
+            # append to history the result
             history.append({"role": "tool", "tool_call_id": call.id, "content": result})
 
     return "too many steps"

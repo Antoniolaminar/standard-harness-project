@@ -5,21 +5,8 @@ from pathlib import Path
 
 from standard_harness.config import WORKSPACE
 
-SYNC_COMMANDS = {  # install the dependencies of each project type
-    "pyproject.toml": [["uv", "sync"]],
-    "package.json": [["npm", "install"]],
-    "pom.xml": [["mvn", "-q", "dependency:resolve"]],
-    "Cargo.toml": [["cargo", "fetch"]],
-    "go.mod": [["go", "mod", "download"]],
-}
-
-BUILD_COMMANDS = {  # build the final artifact of each project type
-    "pyproject.toml": [["uv", "build"]],  # dist/*.whl and dist/*.tar.gz
-    "package.json": [["npm", "run", "build", "--if-present"]],
-    "pom.xml": [["mvn", "-q", "package", "-DskipTests"]],  # target/*.jar
-    "Cargo.toml": [["cargo", "build", "--release"]],  # target/release/
-    "go.mod": [["go", "build", "./..."]],
-}
+SYNC_COMMAND = ["uv", "sync"]  # install the dependencies
+BUILD_COMMAND = ["uv", "build"]
 
 
 def run_command(
@@ -39,7 +26,7 @@ def run_command(
 
 
 def run_tests(project_path: str) -> str:
-    # run tests of the project
+    # run tests of the project using pytest
     path = (WORKSPACE / project_path).resolve()
     if not path.is_relative_to(WORKSPACE) or not path.is_dir():
         return f"Error: '{project_path}' is not a project folder in the workspace."
@@ -56,7 +43,7 @@ def run_tests(project_path: str) -> str:
 
 
 def run_lint(project_path: str) -> str:
-    # run verification tools
+    # run verification tools (ruff and mypy)
     path = (WORKSPACE / project_path).resolve()
     if not path.is_relative_to(WORKSPACE) or not path.is_dir():
         return f"Error: '{project_path}' is not a project folder in the workspace."
@@ -75,6 +62,12 @@ def run_lint(project_path: str) -> str:
         path,
         timeout=120,
     )  # execute ruff
+
+    run_command(
+        [sys.executable, "-m", "ruff", "format", ".", "--quiet"],
+        path,
+        timeout=120,
+    )  # format the code after the check
 
     mypy_result = run_command(
         [
@@ -97,52 +90,35 @@ def run_lint(project_path: str) -> str:
     problems = ruff + mypy
     if not problems:
         return "No problems with lint"
+    # return how many problems of each verification tool
     header = f"{len(problems)} problems ({len(ruff)} ruff, {len(mypy)} mypy)"
     return "\n".join([header, *problems])
 
 
-def run_project_commands(
-    project_path: str, commands_by_type: dict[str, list[list[str]]], action: str
-) -> str:
-    # find the project type by its marker file and run its commands
-    # (shared by run_sync and run_build)
+def run_uv(project_path: str, command: list[str], action: str) -> str:
+    # run a uv command in a python project shared by run_sync and run_build
     path = (WORKSPACE / project_path).resolve()
     if not path.is_relative_to(WORKSPACE) or not path.is_dir():
         return f"Error: '{project_path}' is not a project folder in the workspace."
+    if not (path / "pyproject.toml").is_file():  # verify if its a python project
+        return f"{action} failed: not a Python project (no pyproject.toml)."
 
-    commands = next(
-        (
-            cmds
-            for marker, cmds in commands_by_type.items()
-            if (path / marker).is_file()
-        ),
-        None,
-    )
-    if commands is None:
-        supported = ", ".join(commands_by_type)
-        return f"{action} failed: unknown project type. Supported: {supported}."
+    program = shutil.which(command[0])  # find the path of the program that will run
+    if program is None:
+        return f"{action} failed: '{command[0]}' not installed."
 
-    for command in commands:
-        program = shutil.which(command[0])
-        if program is None:
-            return f"{action} failed: '{command[0]}' not installed."
-
-        result = run_command([program, *command[1:]], path, timeout=300)
-
-        if result.returncode != 0:
-            errors = (result.stdout + result.stderr).splitlines()
-            return "\n".join(
-                [f"{action} failed in '{' '.join(command)}':", *errors[:10]]
-            )
-
+    result = run_command([program, *command[1:]], path, timeout=300)
+    if result.returncode != 0:
+        errors = (result.stdout + result.stderr).splitlines()
+        return "\n".join([f"{action} failed in '{' '.join(command)}':", *errors[:10]])
     return f"{action} OK"
 
 
 def run_sync(project_path: str) -> str:
     # install all dependencies of the project
-    return run_project_commands(project_path, SYNC_COMMANDS, "Sync")
+    return run_uv(project_path, SYNC_COMMAND, "Sync")
 
 
 def run_build(project_path: str) -> str:
-    # build the final artifact of the project (package, jar, binary)
-    return run_project_commands(project_path, BUILD_COMMANDS, "Build")
+    # build the python package of the project
+    return run_uv(project_path, BUILD_COMMAND, "Build")

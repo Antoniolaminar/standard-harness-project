@@ -1,27 +1,28 @@
 import re
 import shutil
 import subprocess
-import tomllib
 from pathlib import Path
 
 from standard_harness.config import WORKSPACE
 from standard_harness.tools.commands import run_command
 
-# Check that these image tags exist (and match the project's Python version)
-# before relying on them: registries change over time.
+# Check that this image tag exists (and matches the projects Python version)
+# before relying on it: registries change over time.
 PYTHON_VERSION = "3.15"
 
 DOCKERIGNORE = """\
 .git
 .venv
 __pycache__
-node_modules
-target
+.pytest_cache
+.mypy_cache
+.ruff_cache
+dist
 .env
 """
 
-TEMPLATES = {
-    "python": """\
+# Dockerfile for python projects (pyproject.toml), installed with uv
+DOCKERFILE = """\
 FROM ghcr.io/astral-sh/uv:python{python_version}-trixie-slim
 WORKDIR /app
 COPY pyproject.toml uv.lock* ./
@@ -29,57 +30,7 @@ RUN uv sync --no-install-project
 COPY . .
 RUN uv sync
 CMD {cmd}
-""",
-    "node": """\
-FROM node:lts-slim
-WORKDIR /app
-COPY package*.json ./
-RUN npm install
-COPY . .
-CMD ["npm", "start"]
-""",
-    "rust": """\
-FROM rust:1-slim AS build
-WORKDIR /app
-COPY . .
-RUN cargo build --release
-
-FROM debian:bookworm-slim
-COPY --from=build /app/target/release/{bin} /usr/local/bin/{bin}
-CMD ["{bin}"]
-""",
-    "go": """\
-FROM golang:1-bookworm AS build
-WORKDIR /app
-COPY go.mod go.sum* ./
-RUN go mod download
-COPY . .
-RUN go build -o /out/app .
-
-FROM debian:bookworm-slim
-COPY --from=build /out/app /usr/local/bin/app
-CMD ["app"]
-""",
-    "maven": """\
-FROM maven:3-eclipse-temurin-21 AS build
-WORKDIR /app
-COPY . .
-RUN mvn -q package -DskipTests
-
-FROM eclipse-temurin:21-jre
-COPY --from=build /app/target/*.jar /app/app.jar
-CMD ["java", "-jar", "/app/app.jar"]
-""",
-}
-
-# same marker files as BUILD_COMMANDS in commands.py and MARKERS in ci.py
-MARKERS = [
-    ("pyproject.toml", "python"),
-    ("package.json", "node"),
-    ("Cargo.toml", "rust"),
-    ("go.mod", "go"),
-    ("pom.xml", "maven"),
-]
+"""
 
 
 def _python_cmd(path: Path) -> str:
@@ -92,54 +43,36 @@ def _python_cmd(path: Path) -> str:
     return '["uv", "run", "python"]'
 
 
-def _rust_bin(path: Path) -> str | None:
-    try:
-        data = tomllib.loads((path / "Cargo.toml").read_text(encoding="utf-8"))
-        return str(data["package"]["name"])
-    except KeyError, tomllib.TOMLDecodeError:
-        return None
-
-
 def _image_name(raw: str) -> str:
     name = re.sub(r"[^a-z0-9_.-]", "-", raw.lower()).strip("-._")
     return name or "project"
 
 
 def docker_setup(project_path: str) -> str:
-    # create a Dockerfile (and .dockerignore) for a project, based on its type
+    # create a Dockerfile (and .dockerignore) for a python project
     path = (WORKSPACE / project_path).resolve()
     if not path.is_relative_to(WORKSPACE) or not path.is_dir():
         return f"Error: '{project_path}' is not a project folder in the workspace."
 
-    kind = next((k for marker, k in MARKERS if (path / marker).is_file()), None)
-    if kind is None:
-        supported = ", ".join(m for m, _ in MARKERS)
-        return f"Error: unsupported project type. Supported markers: {supported}."
+    if not (path / "pyproject.toml").is_file():
+        return "Error: only Python projects (with pyproject.toml) are supported."
 
     dockerfile = path / "Dockerfile"
     if dockerfile.exists():
         return "Docker already set up: Dockerfile exists (not overwritten)."
 
-    values = {"python_version": PYTHON_VERSION, "cmd": "", "bin": ""}
-    if kind == "python":
-        values["cmd"] = _python_cmd(path)
-    if kind == "rust":
-        bin_name = _rust_bin(path)
-        if bin_name is None:
-            return "Error: could not read the package name from Cargo.toml."
-        values["bin"] = bin_name
-
-    dockerfile.write_text(TEMPLATES[kind].format(**values), encoding="utf-8")
+    content = DOCKERFILE.format(python_version=PYTHON_VERSION, cmd=_python_cmd(path))
+    dockerfile.write_text(content, encoding="utf-8")
 
     ignore = path / ".dockerignore"
     if not ignore.exists():
         ignore.write_text(DOCKERIGNORE, encoding="utf-8")
 
-    return f"Docker created for a {kind} project: Dockerfile and .dockerignore"
+    return "Docker created for a python project: Dockerfile and .dockerignore"
 
 
 def docker_build(project_path: str, image_name: str = "") -> str:
-    # build the project's image with `docker build`
+    # build the projects image with docker build
     path = (WORKSPACE / project_path).resolve()
     if not path.is_relative_to(WORKSPACE) or not path.is_dir():
         return f"Error: '{project_path}' is not a project folder in the workspace."

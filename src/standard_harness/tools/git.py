@@ -18,7 +18,7 @@ def git_status(project_path: str) -> str:
 
 
 def git_switch(project_path: str, branch: str) -> str:
-    # run git status
+    # run git switch to a new of existent branch
     path = (WORKSPACE / project_path).resolve()
     if not path.is_relative_to(WORKSPACE) or not path.is_dir():
         return f"Error: '{project_path}' is not a project folder in the workspace."
@@ -39,7 +39,7 @@ def git_switch(project_path: str, branch: str) -> str:
 
 
 def git_commit(project_path: str, commit_message: str) -> str:
-    # run git add and commit
+    # run git add -A and commit the staged changes
     path = (WORKSPACE / project_path).resolve()
     if not path.is_relative_to(WORKSPACE) or not path.is_dir():
         return f"Error: '{project_path}' is not a project folder in the workspace."
