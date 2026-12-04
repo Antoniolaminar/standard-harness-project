@@ -26,7 +26,8 @@ jobs:
       # (BUILD_COMMAND in tools/commands.py)
       - run: uv build
 
-      # the .whl and .tar.gz appear in the "Assets" of the release
-      - run: gh release upload "$GITHUB_REF_NAME" dist/*
+      - run: >-
+          gh release upload "$GITHUB_REF_NAME"
+          dist/* .env.example Dockerfile README.md docs/ARCHITECTURE.md
         env:
           GH_TOKEN: ${{ github.token }}
